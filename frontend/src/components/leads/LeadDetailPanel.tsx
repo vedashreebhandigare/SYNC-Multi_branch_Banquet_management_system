@@ -37,7 +37,19 @@ interface LeadDetailPanelProps {
 }
 
 function SectionBlock({ children }: { children: React.ReactNode }) {
-  return <div style={{ background: "var(--bg-section)", borderRadius: "var(--radius-lg)", padding: 14, border: "1px solid var(--border-default)" }}>{children}</div>;
+  return (
+    <div
+      style={{
+        background: "var(--bg-section, rgba(255, 255, 255, 0.04))",
+        borderRadius: "var(--radius-lg)",
+        padding: "18px 20px",
+        border: "1px solid var(--border-default, rgba(255, 255, 255, 0.1))",
+        backdropFilter: "blur(10px)",
+      }}
+    >
+      {children}
+    </div>
+  );
 }
 
 export default function LeadDetailPanel({
@@ -82,7 +94,8 @@ export default function LeadDetailPanel({
   const showFeedback = lead.stage === "feedback";
 
   return (
-    <div className="animate-slide-in aurora-opaque-box"
+    <div
+      className="animate-slide-in aurora-opaque-box"
       style={{
         position: "fixed",
         top: 0,
@@ -95,6 +108,18 @@ export default function LeadDetailPanel({
         fontFamily: "var(--font-primary)",
         borderRadius: 0,
         border: "none",
+        /* --- FORCE DARK THEME VARIABLES --- */
+        ["--text-primary" as any]: "#ffffff",
+        ["--text-secondary" as any]: "rgba(255, 255, 255, 0.75)",
+        ["--text-muted" as any]: "rgba(255, 255, 255, 0.45)",
+        ["--bg-card" as any]: "rgba(255, 255, 255, 0.05)",
+        ["--bg-section" as any]: "rgba(255, 255, 255, 0.04)",
+        ["--bg-app" as any]: "rgba(255, 255, 255, 0.03)",
+        ["--bg-input" as any]: "rgba(255, 255, 255, 0.07)",
+        ["--border-default" as any]: "rgba(255, 255, 255, 0.12)",
+        ["--border-light" as any]: "rgba(255, 255, 255, 0.06)",
+        ["--accent-bg" as any]: "rgba(20, 184, 166, 0.15)",
+        color: "#ffffff"
       }}>
 
       {/* ════════ HEADER ════════ */}
@@ -106,9 +131,33 @@ export default function LeadDetailPanel({
             {hallName && <Badge color="#a78bfa" bg="rgba(167,139,250,0.15)">🏛 {hallName}</Badge>}
           </div>
         </div>
-        <button onClick={onClose} style={{ background: "var(--bg-hover)", border: "none", borderRadius: "var(--radius-md)", width: 34, height: 34, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", color: "var(--text-secondary)" }}>
-          <XIcon />
-        </button>
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <button
+            onClick={() => {
+              sessionStorage.setItem("aurora_selected_lead_id", lead.id);
+              window.dispatchEvent(new CustomEvent("aurora_navigate", { detail: "call-coach" }));
+              onClose();
+            }}
+            style={{
+              background: "rgba(99, 102, 241, 0.1)",
+              color: "#6366f1",
+              border: "1px solid rgba(99,102,241,0.3)",
+              padding: "6px 14px",
+              borderRadius: 8,
+              fontSize: 12,
+              fontWeight: 700,
+              cursor: "pointer",
+              display: "flex",
+              alignItems: "center",
+              gap: 6
+            }}
+          >
+            📞 Call Coach
+          </button>
+          <button onClick={onClose} style={{ background: "var(--bg-hover)", border: "none", borderRadius: "var(--radius-md)", width: 34, height: 34, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", color: "var(--text-secondary)" }}>
+            <XIcon />
+          </button>
+        </div>
       </div>
 
       {/* ════════ SCROLLABLE CONTENT ════════ */}

@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from "react";
 import { useAuth } from "../../hooks/useAuth";
+import banquetImage from "../ui/banquet_hall.jpg";
 
 export default function LoginPage() {
   const { login } = useAuth();
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
+  const [username, setUsername] = useState("owner");
+  const [password, setPassword] = useState("owner123");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -16,6 +17,21 @@ export default function LoginPage() {
       await login(username, password);
     } catch (err: any) {
       setError(err.message || "Login failed");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDemoCall = async () => {
+    setError("");
+    setLoading(true);
+    try {
+      // Use owner credentials for demo
+      await login("owner", "owner123");
+      // Set redirect flag for DashboardLayout
+      sessionStorage.setItem("aurora_demo_redirect", "call-coach");
+    } catch (err: any) {
+      setError(err.message || "Demo failed");
     } finally {
       setLoading(false);
     }
@@ -40,7 +56,7 @@ export default function LoginPage() {
           alignItems: "center",
           justifyContent: "center",
           /* User placeholder image, they said they will provide one later */
-          backgroundImage: "url('https://images.unsplash.com/photo-1519225421980-715cb0215aed?q=80&w=2670&auto=format&fit=crop')",
+          backgroundImage: `url(${banquetImage})`,
           backgroundSize: "cover",
           backgroundPosition: "center",
         }}
@@ -50,7 +66,7 @@ export default function LoginPage() {
           style={{
             position: "absolute",
             inset: 0,
-            background: "linear-gradient(to right, rgba(16, 24, 39, 0.8), rgba(16, 24, 39, 0.4))",
+            background: "linear-gradient(to right, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.05))",
           }}
         />
 
@@ -249,6 +265,35 @@ export default function LoginPage() {
               }}
             >
               {loading ? "Signing in..." : "Sign In"}
+            </button>
+
+            <button
+              onClick={handleDemoCall}
+              disabled={loading}
+              style={{
+                marginTop: 4,
+                padding: "12px 0",
+                borderRadius: 8,
+                border: "1px solid var(--aurora-accent, #22d3a7)",
+                background: "transparent",
+                color: "var(--aurora-accent, #22d3a7)",
+                fontSize: 14,
+                fontWeight: 600,
+                cursor: loading ? "not-allowed" : "pointer",
+                transition: "all 0.2s",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 8,
+              }}
+              onMouseEnter={(e) => {
+                if (!loading) e.currentTarget.style.background = "var(--aurora-accent-dim, rgba(34, 211, 167, 0.1))";
+              }}
+              onMouseLeave={(e) => {
+                if (!loading) e.currentTarget.style.background = "transparent";
+              }}
+            >
+              📞 Try AI Call Coach Demo
             </button>
           </div>
 

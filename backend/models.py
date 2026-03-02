@@ -324,5 +324,6 @@ class CallRecord(Base):
     transcript = Column(Text, default="[]")
     analysis = Column(Text, default="{}")
     status = Column(String, default="in-progress")
+    remarks = Column(Text, default="")
 
     lead = relationship("Lead")

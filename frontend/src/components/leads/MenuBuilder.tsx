@@ -109,28 +109,28 @@ export default function MenuBuilder({ menu, guestCount, catalog, onSave }: MenuB
       <SectionLabel>Menu Items</SectionLabel>
 
       {menu.length > 0 && (
-        <div style={{ borderRadius: "var(--radius-lg)", border: "1px solid var(--border-default)", overflow: "hidden", marginBottom: 10 }}>
-          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12, fontFamily: "var(--font-primary)" }}>
+        <div style={{ borderRadius: "var(--radius-lg)", border: "1px solid rgba(255, 255, 255, 0.1)", overflow: "hidden", marginBottom: 10, background: "rgba(0,0,0,0.2)" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12.5, fontFamily: "var(--font-primary)" }}>
             <thead>
-              <tr style={{ background: "var(--bg-app)" }}>
+              <tr style={{ background: "rgba(255, 255, 255, 0.08)" }}>
                 {["Item", "Category", "₹/Plate", ""].map((h) => (
-                  <th key={h} style={{ padding: "7px 10px", textAlign: "left", fontWeight: 600, color: "var(--text-secondary)", fontSize: 10.5, textTransform: "uppercase", letterSpacing: 0.5 }}>{h}</th>
+                  <th key={h} style={{ padding: "10px 12px", textAlign: "left", fontWeight: 700, color: "rgba(255,255,255,0.6)", fontSize: 10, textTransform: "uppercase", letterSpacing: "0.05em" }}>{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {menu.map((item) => (
                 <Fragment key={item.id}>
-                  <tr style={{ borderTop: "1px solid var(--border-light)" }}>
-                    <td style={{ padding: "7px 10px", fontWeight: 500, color: "var(--text-primary)" }}>{item.name}</td>
-                    <td style={{ padding: "7px 10px", color: "var(--text-secondary)" }}>{item.category}</td>
-                    <td style={{ padding: "7px 10px", fontWeight: 600, color: "var(--text-primary)" }}>{currency(item.cost_per_plate)}</td>
-                    <td style={{ padding: "7px 10px", display: "flex", gap: 8, alignItems: "center" }}>
-                      <button onClick={() => setExpandedItemId(expandedItemId === item.id ? null : item.id)} style={{ background: "none", border: "none", cursor: "pointer", color: "var(--accent)", fontSize: 11, fontWeight: 600 }}>
+                  <tr style={{ borderTop: "1px solid rgba(255, 255, 255, 0.05)" }}>
+                    <td style={{ padding: "12px 12px", fontWeight: 700, color: "#fff" }}>{item.name}</td>
+                    <td style={{ padding: "12px 12px", color: "rgba(255, 255, 255, 0.7)" }}>{item.category}</td>
+                    <td style={{ padding: "12px 12px", fontWeight: 800, color: "#fff" }}>{currency(item.cost_per_plate)}</td>
+                    <td style={{ padding: "12px 12px", display: "flex", gap: 12, alignItems: "center", justifyContent: "flex-end" }}>
+                      <button onClick={() => setExpandedItemId(expandedItemId === item.id ? null : item.id)} style={{ background: "none", border: "none", cursor: "pointer", color: "var(--aurora-accent, #14b8a6)", fontSize: 11.5, fontWeight: 700 }}>
                         {expandedItemId === item.id ? "Editing..." : "Edit Requirements"}
                       </button>
-                      <button onClick={() => removeItem(item.id)} style={{ background: "none", border: "none", cursor: "pointer", color: "var(--danger)", display: "flex" }}>
-                        <TrashIcon />
+                      <button onClick={() => removeItem(item.id)} style={{ background: "rgba(239, 68, 68, 0.15)", border: "none", cursor: "pointer", color: "#f87171", display: "flex", padding: "6px", borderRadius: "6px" }}>
+                        <TrashIcon size={14} />
                       </button>
                     </td>
                   </tr>
@@ -179,20 +179,26 @@ export default function MenuBuilder({ menu, guestCount, catalog, onSave }: MenuB
               </>
             );
           })()}
-          <div style={{ padding: "8px 10px", borderTop: "1px solid var(--border-default)", background: "var(--bg-app)", display: "flex", justifyContent: "space-between", fontSize: 12.5, fontFamily: "var(--font-primary)" }}>
-            <span style={{ fontWeight: 700, color: "var(--text-primary)" }}>Total per plate: {currency(totalPerPlate)}</span>
-            <span style={{ fontWeight: 700, color: "var(--accent)" }}>Est. total: {currency(totalPerPlate * guestCount)} ({guestCount} guests)</span>
+          <div style={{ padding: "10px 14px", borderTop: "1px solid rgba(255, 255, 255, 0.1)", background: "rgba(255, 255, 255, 0.05)", display: "flex", justifyContent: "space-between", fontSize: 13, fontFamily: "var(--font-primary)" }}>
+            <span style={{ fontWeight: 700, color: "rgba(255,255,255,0.7)" }}>Total per plate: <span style={{ color: "#fff" }}>{currency(totalPerPlate)}</span></span>
+            <span style={{ fontWeight: 800, color: "var(--aurora-accent, #14b8a6)" }}>Est. total: {currency(totalPerPlate * guestCount)} ({guestCount} guests)</span>
           </div>
         </div>
       )}
 
-      <div style={{ display: "flex", gap: 6, marginBottom: 8 }}>
-        <input placeholder="Dish name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} style={{ ...inputStyle, flex: 1 }} />
-        <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value as MenuCategory })} style={{ ...inputStyle, padding: "7px 8px" }}>
-          {MENU_CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+      <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
+        <input placeholder="Dish name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })}
+          style={{ ...inputStyle, flex: 3, background: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.15)", color: "#fff", padding: "9px 12px" }}
+        />
+        <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value as MenuCategory })}
+          style={{ ...inputStyle, flex: 2, background: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.15)", color: "#fff", padding: "9px 8px" }}
+        >
+          {MENU_CATEGORIES.map((c) => <option key={c} style={{ background: "#2d3436", color: "#fff" }}>{c}</option>)}
         </select>
-        <input placeholder="₹/plate" type="number" value={form.cost} onChange={(e) => setForm({ ...form, cost: e.target.value })} style={{ ...inputStyle, width: 75 }} />
-        <Button variant="primary" style={{ padding: "7px 12px" }} onClick={handleAddCustom}>
+        <input placeholder="₹/plate" type="number" value={form.cost} onChange={(e) => setForm({ ...form, cost: e.target.value })}
+          style={{ ...inputStyle, flex: 1, background: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.15)", color: "#fff", padding: "9px 12px" }}
+        />
+        <Button variant="primary" style={{ padding: "0 20px", borderRadius: 8, fontWeight: 700 }} onClick={handleAddCustom}>
           <PlusIcon size={14} /> Add
         </Button>
       </div>

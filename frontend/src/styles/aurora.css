@@ -532,25 +532,57 @@
    ============================================ */
 .aurora-opaque-box {
   background: var(--aurora-bg-opaque) !important;
-  color: var(--aurora-text-on-opaque) !important;
-  border: 1px solid var(--aurora-border-opaque) !important;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 20px 80px rgba(0, 0, 0, 0.65) !important;
+
+  /* ─── DARK THEME OVERRIDES ─── */
+  --text-primary: #ffffff;
+  --text-secondary: rgba(255, 255, 255, 0.75);
+  --text-muted: rgba(255, 255, 255, 0.45);
+
+  --bg-app: rgba(255, 255, 255, 0.03);
+  --bg-card: rgba(255, 255, 255, 0.05);
+  --bg-section: rgba(255, 255, 255, 0.04);
+  --bg-hover: rgba(255, 255, 255, 0.08);
+  --bg-input: rgba(255, 255, 255, 0.07);
+
+  --border-default: rgba(255, 255, 255, 0.1);
+  --border-light: rgba(255, 255, 255, 0.06);
 }
 
-.aurora-opaque-box * {
-  color: inherit !important;
+/* Ensure all children use our forced primary color if not specified */
+.aurora-opaque-box,
+.aurora-opaque-box div,
+.aurora-opaque-box span,
+.aurora-opaque-box p,
+.aurora-opaque-box h1,
+.aurora-opaque-box h2,
+.aurora-opaque-box h3 {
+  color: inherit;
 }
 
+/* ─── Specific Element Overrides for Dark Context ─── */
 .aurora-opaque-box input,
 .aurora-opaque-box select,
 .aurora-opaque-box textarea {
-  background: rgba(255, 255, 255, 0.08) !important;
-  border-color: rgba(255, 255, 255, 0.15) !important;
+  background: var(--bg-input) !important;
+  border: 1px solid var(--border-default) !important;
   color: #ffffff !important;
+  backdrop-filter: blur(4px);
 }
 
 .aurora-opaque-box input::placeholder {
-  color: rgba(255, 255, 255, 0.4) !important;
+  color: rgba(255, 255, 255, 0.35) !important;
+}
+
+/* Dark scrollbar inside modals */
+.aurora-opaque-box ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.aurora-opaque-box ::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.25);
 }
 
 /* Reduced motion */

@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { initiateCall, hangupCall, fetchLeadCalls, fetchCallConfigStatus } from "../../api/client";
+import { initiateCall, hangupCall, fetchLeadCalls, fetchCallConfigStatus, updateCallRemarks } from "../../api/client";
 import { fetchLeads } from "../../api/client";
 import type { LeadBrief, LeadFilters, CallRecord, TranscriptEntry, AISuggestion, CallStatus } from "../../types";
 
@@ -32,6 +32,19 @@ export default function CallCoachingPage() {
         fetchCallConfigStatus().then(setConfig).catch(() => { });
     }, []);
 
+    // Handle pre-selected lead from other pages
+    useEffect(() => {
+        const preSelectedId = sessionStorage.getItem("aurora_selected_lead_id");
+        if (preSelectedId && leads.length > 0) {
+            const lead = leads.find(l => l.id === preSelectedId);
+            if (lead) {
+                setSelectedLead(lead);
+                setPhoneNumber(lead.phone);
+                sessionStorage.removeItem("aurora_selected_lead_id");
+            }
+        }
+    }, [leads]);
+
     // Auto-scroll transcript
     useEffect(() => {
         transcriptEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -53,7 +66,7 @@ export default function CallCoachingPage() {
 
     // Connect WebSocket for live updates
     const connectWS = useCallback((cId: string) => {
-        const ws = new WebSocket(`ws://localhost:8000/calls/live/${cId}`);
+        const ws = new WebSocket(`ws://localhost:8000/api/calls/live/${cId}`);
         wsRef.current = ws;
 
         ws.onmessage = (event) => {
@@ -450,50 +463,189 @@ function ActiveCallView({
 /* ─── Call History View ─── */
 function CallHistoryView({ calls, leads }: { calls: CallRecord[]; leads: LeadBrief[] }) {
     const leadMap = Object.fromEntries(leads.map((l) => [l.id, l]));
+    const [expandedCallId, setExpandedCallId] = useState<string | null>(null);
+    const [remarks, setRemarks] = useState<Record<string, string>>({});
+    const [saving, setSaving] = useState<string | null>(null);
+
+    useEffect(() => {
+        const initialRemarks: Record<string, string> = {};
+        calls.forEach(c => {
+            initialRemarks[c.id] = c.remarks || "";
+        });
+        setRemarks(initialRemarks);
+    }, [calls]);
+
+    const handleSaveRemarks = async (callId: string) => {
+        setSaving(callId);
+        try {
+            await updateCallRemarks(callId, remarks[callId] || "");
+            // Optionally refresh calls list here, but local state update is often enough for UX
+        } catch (e) {
+            console.error("Failed to save remarks", e);
+        } finally {
+            setSaving(null);
+        }
+    };
 
     return (
-        <div style={{ maxWidth: 900 }}>
-            <div style={{ fontSize: 15, fontWeight: 700, color: "#0f172a", marginBottom: 16 }}>Call History</div>
+        <div style={{ maxWidth: 940 }}>
+            <div style={{ fontSize: 16, fontWeight: 800, color: "#0f172a", marginBottom: 20, display: "flex", alignItems: "center", gap: 10 }}>
+                <span style={{ fontSize: 20 }}>📜</span> Call History & Insights
+            </div>
+
             {calls.length === 0 && (
-                <div style={{ background: "#fff", border: "1px solid #e8edf2", borderRadius: 14, padding: 40, textAlign: "center", color: "#94a3b8", fontSize: 14 }}>
-                    No calls recorded yet. Start your first call from the "New Call" tab!
+                <div style={{ background: "#fff", border: "1px solid #e8edf2", borderRadius: 16, padding: 60, textAlign: "center", boxShadow: "0 4px 12px rgba(0,0,0,0.03)" }}>
+                    <div style={{ fontSize: 40, marginBottom: 16 }}>📞</div>
+                    <div style={{ color: "#0f172a", fontWeight: 700, fontSize: 18, marginBottom: 8 }}>No calls recorded yet</div>
+                    <p style={{ color: "#64748b", margin: 0, fontSize: 14 }}>Start your first call from the "New Call" tab to see coaching history here.</p>
                 </div>
             )}
-            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+
+            <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                 {calls.map((call) => {
                     const lead = leadMap[call.lead_id];
-                    let analysisData: Record<string, string> | null = null;
-                    try { analysisData = (call.analysis || call.ai_analysis) ? JSON.parse(call.analysis ?? call.ai_analysis ?? "{}") : null; } catch { /* ignore */ }
-                    const startedAt = call.start_time ?? call.started_at ?? "";
+                    let analysisData: any = null;
+                    let transcript: any[] = [];
+                    try {
+                        analysisData = call.analysis ? JSON.parse(call.analysis) : null;
+                        transcript = call.transcript ? JSON.parse(call.transcript) : [];
+                    } catch { /* ignore */ }
+
+                    const startedAt = call.start_time || "";
+                    const isExpanded = expandedCallId === call.id;
 
                     return (
-                        <div key={call.id} style={{ background: "#fff", border: "1px solid #e8edf2", borderRadius: 12, padding: "14px 20px", display: "flex", justifyContent: "space-between", alignItems: "center", boxShadow: "0 1px 3px rgba(0,0,0,0.04)" }}>
-                            <div>
-                                <div style={{ fontSize: 14, fontWeight: 600, color: "#0f172a" }}>{lead?.name ?? "Unknown Lead"}</div>
-                                <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>
-                                    {call.phone_number && `${call.phone_number} · `}{startedAt && new Date(startedAt).toLocaleString()} · {Math.floor(call.duration_seconds / 60)}m {call.duration_seconds % 60}s
+                        <div key={call.id} style={{
+                            background: "#fff",
+                            border: "1px solid",
+                            borderColor: isExpanded ? "#6366f1" : "#e8edf2",
+                            borderRadius: 16,
+                            overflow: "hidden",
+                            boxShadow: isExpanded ? "0 8px 20px rgba(99,102,241,0.1)" : "0 2px 6px rgba(0,0,0,0.02)",
+                            transition: "all 0.2s ease"
+                        }}>
+                            {/* Summary Header */}
+                            <div
+                                onClick={() => setExpandedCallId(isExpanded ? null : call.id)}
+                                style={{
+                                    padding: "16px 24px",
+                                    display: "flex",
+                                    justifyContent: "space-between",
+                                    alignItems: "center",
+                                    cursor: "pointer",
+                                    background: isExpanded ? "rgba(99,102,241,0.02)" : "#fff"
+                                }}
+                            >
+                                <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+                                    <div style={{
+                                        width: 44, height: 44, borderRadius: 12,
+                                        background: "linear-gradient(135deg, #f1f5f9, #e2e8f0)",
+                                        display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18
+                                    }}>
+                                        {lead?.event_type === "Wedding" ? "💍" : "🎉"}
+                                    </div>
+                                    <div>
+                                        <div style={{ fontSize: 15, fontWeight: 700, color: "#0f172a" }}>{lead?.name || "Deleted Lead"}</div>
+                                        <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>
+                                            {startedAt && new Date(startedAt).toLocaleString()} · {Math.floor((call.duration_seconds || 0) / 60)}m {(call.duration_seconds || 0) % 60}s
+                                        </div>
+                                    </div>
+                                </div>
+                                <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                                    {analysisData?.sentiment && (
+                                        <span style={{
+                                            fontSize: 11, fontWeight: 700,
+                                            color: analysisData.sentiment === "positive" ? "#059669" : analysisData.sentiment === "negative" ? "#dc2626" : "#f59e0b",
+                                            background: analysisData.sentiment === "positive" ? "rgba(5,150,105,0.12)" : analysisData.sentiment === "negative" ? "rgba(220,38,38,0.12)" : "rgba(245,158,11,0.12)",
+                                            padding: "4px 12px", borderRadius: 20, textTransform: "uppercase"
+                                        }}>
+                                            {analysisData.sentiment}
+                                        </span>
+                                    )}
+                                    <div style={{ color: "#94a3b8", transform: isExpanded ? "rotate(180deg)" : "none", transition: "transform 0.2s" }}>▼</div>
                                 </div>
                             </div>
-                            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                                {analysisData?.sentiment && (
-                                    <span style={{
-                                        fontSize: 11, fontWeight: 600,
-                                        color: analysisData.sentiment === "positive" ? "#059669" : analysisData.sentiment === "negative" ? "#dc2626" : "#f59e0b",
-                                        background: analysisData.sentiment === "positive" ? "rgba(5,150,105,0.1)" : analysisData.sentiment === "negative" ? "rgba(220,38,38,0.1)" : "rgba(245,158,11,0.1)",
-                                        padding: "3px 10px", borderRadius: 20,
-                                    }}>
-                                        {analysisData.sentiment.toUpperCase()}
-                                    </span>
-                                )}
-                                <span style={{
-                                    fontSize: 11, fontWeight: 600,
-                                    color: call.status === "completed" ? "#059669" : "#dc2626",
-                                    background: call.status === "completed" ? "rgba(5,150,105,0.1)" : "rgba(220,38,38,0.1)",
-                                    padding: "3px 10px", borderRadius: 20,
-                                }}>
-                                    {call.status}
-                                </span>
-                            </div>
+
+                            {/* Detailed Content */}
+                            {isExpanded && (
+                                <div style={{ padding: "0 24px 24px", borderTop: "1px solid #f1f5f9" }}>
+                                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24, marginTop: 20 }}>
+                                        {/* Transcript Column */}
+                                        <div>
+                                            <div style={{ fontSize: 12, fontWeight: 700, color: "#94a3b8", marginBottom: 12, textTransform: "uppercase", letterSpacing: 0.5 }}>Conversation Transcript</div>
+                                            <div style={{
+                                                background: "#f8fafc", borderRadius: 12, padding: 16, border: "1px solid #edf2f7",
+                                                maxHeight: 300, overflowY: "auto", display: "flex", flexDirection: "column", gap: 10
+                                            }}>
+                                                {transcript.length === 0 ? (
+                                                    <div style={{ fontSize: 13, color: "#94a3b8", textAlign: "center", padding: 20 }}>No transcript captured</div>
+                                                ) : (
+                                                    transcript.map((msg, i) => (
+                                                        <div key={i} style={{
+                                                            fontSize: 13, lineHeight: 1.5,
+                                                            display: "flex", flexDirection: "column",
+                                                            alignItems: msg.speaker === "client" ? "flex-end" : "flex-start"
+                                                        }}>
+                                                            <div style={{ fontSize: 10, fontWeight: 700, color: "#94a3b8", marginBottom: 2, textTransform: "uppercase" }}>
+                                                                {msg.speaker === "client" ? (lead?.name || "Client") : "Staff (Rajiv)"}
+                                                            </div>
+                                                            <div style={{
+                                                                background: msg.speaker === "client" ? "#fff" : "#6366f1",
+                                                                color: msg.speaker === "client" ? "#0f172a" : "#fff",
+                                                                padding: "8px 12px", borderRadius: 10,
+                                                                border: msg.speaker === "client" ? "1px solid #e2e8f0" : "none",
+                                                                maxWidth: "85%",
+                                                                boxShadow: "0 1px 2px rgba(0,0,0,0.03)"
+                                                            }}>
+                                                                {msg.text}
+                                                            </div>
+                                                        </div>
+                                                    ))
+                                                )}
+                                            </div>
+                                        </div>
+
+                                        {/* Analysis and Remarks Column */}
+                                        <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+                                            {/* Summary */}
+                                            {analysisData?.summary && (
+                                                <div style={{ background: "rgba(99,102,241,0.04)", border: "1px solid rgba(99,102,241,0.1)", borderRadius: 12, padding: 16 }}>
+                                                    <div style={{ fontSize: 12, fontWeight: 700, color: "#6366f1", marginBottom: 8, textTransform: "uppercase", letterSpacing: 0.5 }}>AI Insight Summary</div>
+                                                    <div style={{ fontSize: 13, color: "#475569", lineHeight: 1.6 }}>{analysisData.summary}</div>
+                                                </div>
+                                            )}
+
+                                            {/* Remarks Edit */}
+                                            <div>
+                                                <div style={{ fontSize: 12, fontWeight: 700, color: "#94a3b8", marginBottom: 8, textTransform: "uppercase", letterSpacing: 0.5 }}>Internal Staff Remarks</div>
+                                                <textarea
+                                                    value={remarks[call.id] || ""}
+                                                    onChange={(e) => setRemarks({ ...remarks, [call.id]: e.target.value })}
+                                                    placeholder="Add your own notes about this call..."
+                                                    style={{
+                                                        width: "100%", height: 100, padding: 12, borderRadius: 12,
+                                                        border: "1px solid #e2e8f0", background: "#fff",
+                                                        fontSize: 13, color: "#0f172a", fontFamily: "inherit",
+                                                        outline: "none", resize: "none", boxSizing: "border-box"
+                                                    }}
+                                                />
+                                                <button
+                                                    onClick={() => handleSaveRemarks(call.id)}
+                                                    disabled={saving === call.id}
+                                                    style={{
+                                                        marginTop: 8, padding: "8px 16px", borderRadius: 8,
+                                                        background: "#6366f1", color: "#fff", border: "none",
+                                                        fontSize: 12, fontWeight: 700, cursor: "pointer",
+                                                        opacity: saving === call.id ? 0.7 : 1
+                                                    }}
+                                                >
+                                                    {saving === call.id ? "Saving..." : "💾 Save Remarks"}
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
                         </div>
                     );
                 })}

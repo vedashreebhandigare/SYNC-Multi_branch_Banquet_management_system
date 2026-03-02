@@ -395,3 +395,10 @@ export async function fetchLeadCalls(leadId: string): Promise<CallRecord[]> {
 export async function fetchCallConfigStatus(): Promise<{ twilio_configured: boolean; gemini_configured: boolean }> {
   return request(`/api/calls/config/status`);
 }
+
+export async function updateCallRemarks(callId: string, remarks: string): Promise<CallRecord> {
+  return request(`/api/calls/${callId}`, {
+    method: "PATCH",
+    body: JSON.stringify({ remarks }),
+  });
+}

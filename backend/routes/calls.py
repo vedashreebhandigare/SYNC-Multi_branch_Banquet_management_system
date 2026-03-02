@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from database import get_db
 from models import Lead, CallRecord
-from schemas import CallInitiateRequest, CallRecordOut
+from schemas import CallInitiateRequest, CallRecordOut, CallRecordUpdate
 from services.call_coaching import (
     is_twilio_configured,
     is_gemini_configured,
@@ -26,7 +26,7 @@ from services.call_coaching import (
     generate_call_analysis,
 )
 
-router = APIRouter(prefix="/calls", tags=["calls"])
+router = APIRouter(prefix="/api/calls", tags=["calls"])
 
 
 # ---------------------------------------------------------------------------
@@ -184,6 +184,25 @@ def get_call(call_id: str, db: Session = Depends(get_db)):
     call_record = db.query(CallRecord).filter(CallRecord.id == call_id).first()
     if not call_record:
         raise HTTPException(status_code=404, detail="Call not found")
+    return call_record
+
+
+# ---------------------------------------------------------------------------
+# REST: Update call record (remarks)
+# ---------------------------------------------------------------------------
+@router.patch("/{call_id}", response_model=CallRecordOut)
+def update_call(
+    call_id: str,
+    payload: CallRecordUpdate,
+    db: Session = Depends(get_db)
+):
+    call_record = db.query(CallRecord).filter(CallRecord.id == call_id).first()
+    if not call_record:
+        raise HTTPException(status_code=404, detail="Call not found")
+    
+    call_record.remarks = payload.remarks
+    db.commit()
+    db.refresh(call_record)
     return call_record
 
 

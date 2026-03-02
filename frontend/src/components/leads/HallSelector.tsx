@@ -17,12 +17,19 @@ export default function HallSelector({
     <div>
       <SectionLabel>Available Halls</SectionLabel>
 
-      <div style={{ borderRadius: "var(--radius-lg)", border: "1px solid var(--border-default)", overflow: "hidden" }}>
-        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12, fontFamily: "var(--font-primary)" }}>
+      <div
+        style={{
+          borderRadius: "var(--radius-lg)",
+          border: "1px solid rgba(255, 255, 255, 0.1)",
+          overflow: "hidden",
+          background: "rgba(0,0,0,0.25)"
+        }}
+      >
+        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12.5, fontFamily: "var(--font-primary)" }}>
           <thead>
-            <tr style={{ background: "var(--bg-app)" }}>
+            <tr style={{ background: "rgba(255, 255, 255, 0.08)" }}>
               {["Property", "Location", "Capacity", "Types", "₹/Plate", ""].map((h) => (
-                <th key={h} style={{ padding: "8px 10px", textAlign: "left", fontWeight: 600, color: "var(--text-secondary)", fontSize: 10.5, textTransform: "uppercase", letterSpacing: 0.5 }}>
+                <th key={h} style={{ padding: "12px 14px", textAlign: "left", fontWeight: 700, color: "rgba(255,255,255,0.6)", fontSize: 10, textTransform: "uppercase", letterSpacing: "0.08em" }}>
                   {h}
                 </th>
               ))}
@@ -33,22 +40,22 @@ export default function HallSelector({
               const active = selectedHallId === hall.id;
               const types = csvToArray(hall.event_types);
               return (
-                <tr key={hall.id} style={{ borderTop: "1px solid var(--border-light)", background: active ? "var(--accent-bg)" : "var(--bg-card)" }}>
-                  <td style={{ padding: "8px 10px", fontWeight: 600, color: "var(--text-primary)" }}>{hall.name}</td>
-                  <td style={{ padding: "8px 10px", color: "var(--text-secondary)" }}>{hall.location}</td>
-                  <td style={{ padding: "8px 10px", color: "var(--text-secondary)" }}>{hall.capacity}</td>
-                  <td style={{ padding: "8px 10px" }}>
-                    <div style={{ display: "flex", gap: 3, flexWrap: "wrap" }}>
+                <tr key={hall.id} style={{ borderTop: "1px solid rgba(255, 255, 255, 0.05)", background: active ? "rgba(20, 184, 166, 0.15)" : "transparent" }}>
+                  <td style={{ padding: "14px", fontWeight: 700, color: "#fff" }}>{hall.name}</td>
+                  <td style={{ padding: "14px", color: "rgba(255,255,255,0.7)" }}>{hall.location}</td>
+                  <td style={{ padding: "14px", color: "rgba(255,255,255,0.7)" }}>{hall.capacity}</td>
+                  <td style={{ padding: "14px" }}>
+                    <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                       {types.map((t) => (
-                        <span key={t} style={{ fontSize: 9.5, background: "var(--bg-section)", padding: "1px 5px", borderRadius: 4, color: "var(--text-muted)" }}>
+                        <span key={t} style={{ fontSize: 9, background: "rgba(255, 255, 255, 0.12)", padding: "3px 8px", borderRadius: 4, color: "#fff", fontWeight: 600, textTransform: "uppercase" }}>
                           {t}
                         </span>
                       ))}
                     </div>
                   </td>
-                  <td style={{ padding: "8px 10px", fontWeight: 600, color: "var(--text-primary)" }}>{currency(hall.cost_per_plate)}</td>
-                  <td style={{ padding: "8px 10px" }}>
-                    <Button variant={active ? "primary" : "secondary"} onClick={() => onSelect(hall.id)} style={{ padding: "4px 12px", fontSize: 11 }}>
+                  <td style={{ padding: "14px", fontWeight: 800, color: "#fff", fontSize: 14 }}>{currency(hall.cost_per_plate)}</td>
+                  <td style={{ padding: "14px", textAlign: "right" }}>
+                    <Button variant={active ? "primary" : "secondary"} onClick={() => onSelect(hall.id)} style={{ padding: "6px 16px", fontSize: 11, fontWeight: 700, borderRadius: 6 }}>
                       {active ? "✓ Selected" : "Select"}
                     </Button>
                   </td>

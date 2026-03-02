@@ -1,5 +1,6 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, type JSX } from "react";
 import { useAuth } from "../../hooks/useAuth";
+import userAvatar from "../ui/user.png";
 
 export default function TopHeader(): JSX.Element {
     const { user, isOwner, logout, changePassword } = useAuth();
@@ -102,45 +103,52 @@ export default function TopHeader(): JSX.Element {
                     {/* User Profile Dropdown */}
                     <div style={{ position: "relative" }} ref={menuRef}>
                         <button
-                            className="aurora-header-avatar"
                             title="Profile"
                             style={{
                                 background: "none",
-                                border: "none",
                                 padding: 0,
                                 cursor: "pointer",
                                 display: "flex",
                                 alignItems: "center",
-                                gap: 8,
-                                height: 38,
-                                borderRadius: 20,
+                                gap: 10,
+                                height: 40,
+                                borderRadius: 24,
                                 paddingLeft: 4,
-                                paddingRight: 12,
-                                backgroundColor: "var(--bg-hover)",
-                                color: "var(--text-primary)",
-                                transition: "background 0.2s",
+                                paddingRight: 16,
+                                backgroundColor: "rgba(255, 255, 255, 0.08)",
+                                color: "var(--aurora-text-primary)",
+                                transition: "all 0.2s cubic-bezier(0.4, 0, 0.2, 1)",
+                                border: "1px solid rgba(255, 255, 255, 0.1)",
+                                minWidth: "fit-content"
                             }}
                             onClick={() => setShowProfileMenu(!showProfileMenu)}
-                            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "var(--border-default)"}
-                            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = "var(--bg-hover)"}
+                            onMouseEnter={(e) => {
+                                e.currentTarget.style.backgroundColor = "rgba(255, 255, 255, 0.15)";
+                                e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.2)";
+                            }}
+                            onMouseLeave={(e) => {
+                                e.currentTarget.style.backgroundColor = "rgba(255, 255, 255, 0.08)";
+                                e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.1)";
+                            }}
                         >
-                            <div style={{
-                                width: 30,
-                                height: 30,
-                                borderRadius: "50%",
-                                background: isOwner
-                                    ? "linear-gradient(135deg, #6366f1, #8b5cf6)"
-                                    : "linear-gradient(135deg, #22c55e, #16a34a)",
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                fontSize: 13,
-                                fontWeight: 700,
-                                color: "#fff",
+                            <img
+                                src={userAvatar}
+                                alt="Profile"
+                                style={{
+                                    width: 32,
+                                    height: 32,
+                                    borderRadius: "50%",
+                                    objectFit: "cover",
+                                    border: "1.5px solid rgba(255,255,255,0.2)",
+                                    flexShrink: 0
+                                }}
+                            />
+                            <span style={{
+                                fontSize: 13.5,
+                                fontWeight: 600,
+                                color: "#000000",
+                                whiteSpace: "nowrap"
                             }}>
-                                {user?.name?.charAt(0).toUpperCase() || "U"}
-                            </div>
-                            <span style={{ fontSize: 13, fontWeight: 500, color: "var(--aurora-text-primary, #f1f5f9)" }}>
                                 {user?.name || "User"}
                             </span>
                         </button>
@@ -166,11 +174,26 @@ export default function TopHeader(): JSX.Element {
                                     padding: "16px 18px",
                                     borderBottom: "1px solid rgba(255,255,255,0.1)",
                                 }}>
-                                    <div style={{ fontSize: 13, fontWeight: 700, color: "#fff" }}>
-                                        {user?.name}
-                                    </div>
-                                    <div style={{ fontSize: 11, color: "rgba(255,255,255,0.6)", marginTop: 2 }}>
-                                        @{user?.username}
+                                    <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 10 }}>
+                                        <img
+                                            src={userAvatar}
+                                            alt="Profile"
+                                            style={{
+                                                width: 40,
+                                                height: 40,
+                                                borderRadius: "12px",
+                                                objectFit: "cover",
+                                                border: "1.5px solid rgba(255,255,255,0.15)"
+                                            }}
+                                        />
+                                        <div>
+                                            <div style={{ fontSize: 14, fontWeight: 700, color: "#fff" }}>
+                                                {user?.name}
+                                            </div>
+                                            <div style={{ fontSize: 11, color: "rgba(255,255,255,0.5)", marginTop: 1 }}>
+                                                @{user?.username}
+                                            </div>
+                                        </div>
                                     </div>
                                     <span style={{
                                         display: "inline-block",

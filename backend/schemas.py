@@ -393,3 +393,7 @@ class CallRecordOut(BaseModel):
     transcript: str   # JSON string
     analysis: str     # JSON string
     status: str
+    remarks: str
+
+class CallRecordUpdate(BaseModel):
+    remarks: str

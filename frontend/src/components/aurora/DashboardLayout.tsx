@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Sidebar from "./Sidebar";
 import TopHeader from "./TopHeader";
 import LeadPipelinePage from "./LeadPipelinePage";
@@ -10,6 +10,24 @@ import CallCoachingPage from "./CallCoachingPage";
 
 export default function DashboardLayout() {
     const [activePage, setActivePage] = useState<string>("dashboard");
+
+    // Check for demo redirect from login
+    useEffect(() => {
+        const redirect = sessionStorage.getItem("aurora_demo_redirect");
+        if (redirect) {
+            setActivePage(redirect);
+            sessionStorage.removeItem("aurora_demo_redirect");
+        }
+    }, []);
+
+    // Listen for custom navigation events
+    useEffect(() => {
+        const handleNav = (e: any) => {
+            if (e.detail) setActivePage(e.detail);
+        };
+        window.addEventListener("aurora_navigate", handleNav as any);
+        return () => window.removeEventListener("aurora_navigate", handleNav as any);
+    }, []);
 
     const renderPage = () => {
         switch (activePage) {

@@ -95,17 +95,29 @@ export interface Hall {
   cost_per_plate: number;
 }
 
+export interface MenuItemIngredient {
+  inventory_item_id: string;
+  quantity_per_plate: number;
+}
+
+export interface MenuItemIngredientInput {
+  inventory_item_id: string;
+  quantity_per_plate: number;
+}
+
 export interface MenuItem {
   id: string;
   name: string;
   category: MenuCategory;
   cost_per_plate: number;
+  ingredients?: MenuItemIngredient[];
 }
 
 export interface MenuItemInput {
   name: string;
   category: MenuCategory;
   cost_per_plate: number;
+  ingredients?: MenuItemIngredientInput[];
 }
 
 export interface CatalogItem {
@@ -113,6 +125,7 @@ export interface CatalogItem {
   name: string;
   category: MenuCategory;
   cost_per_plate: number;
+  catalog_ingredients?: MenuItemIngredient[];
 }
 
 export interface Contractor {
